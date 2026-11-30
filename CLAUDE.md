@@ -124,7 +124,7 @@ See [`SITEMAP.md`](SITEMAP.md) for the full route list.
   below.
 
 - **InteractiveCalculator** — `src/components/Calculator/InteractiveCalculator.jsx`
-  computes program numbers client-side from a home-price slider (option
+  computes program numbers client-side from a typed home-price field (option
   consideration, monthly rental credit, estimated payment). The monthly payment
   uses a **per-market formula** (`PAYMENT_FORMULAS` / `monthlyPayment` in
   `data/markets.js`; Kansas City has separate KS/MO formulas via

@@ -646,7 +646,7 @@ export const moduleRegistry = [
         name: 'Interactive Calculator',
         componentName: 'InteractiveCalculator',
         category: 'Form',
-        description: 'Range slider + live calculation panel for pathway pricing.',
+        description: 'Typed home-price field + live calculation panel for pathway pricing.',
         importPath: '@/components/Calculator/InteractiveCalculator',
         component: InteractiveCalculator,
         status: 'canonical',

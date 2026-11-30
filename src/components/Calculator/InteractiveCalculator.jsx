@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
+import { Pencil } from 'lucide-react';
 import { markets } from '../../data/markets';
 import InfoTooltip from '@/components/Shared/InfoTooltip';
 
@@ -15,8 +16,37 @@ import InfoTooltip from '@/components/Shared/InfoTooltip';
 // Without it, the visitor picks their market from the dropdown.
 // Markets with `stateOptions` (Kansas City) also get a state toggle;
 // `initialState` (e.g. 'KS') picks which one starts selected.
+const usd = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+const withCommas = (digits) => (digits ? Number(digits).toLocaleString('en-US') : '');
+
 const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
-    const [homePrice, setHomePrice] = useState(250000);
+    // The price is typed, so it's held as a string of digits; it can be empty
+    // mid-edit, in which case the breakdown shows dashes.
+    const [priceDigits, setPriceDigits] = useState('250000');
+    const priceInputRef = useRef(null);
+    const homePrice = Number(priceDigits);
+    const hasPrice = homePrice > 0;
+
+    // The field shows thousands separators, so re-formatting on every keystroke
+    // would throw the caret to the end. Put it back after the same number of
+    // digits it sat behind before the edit.
+    const handlePriceChange = (e) => {
+        const { value, selectionStart } = e.target;
+        const digits = value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7);
+        const digitsBeforeCaret = value.slice(0, selectionStart).replace(/\D/g, '').replace(/^0+/, '').length;
+        setPriceDigits(digits);
+        requestAnimationFrame(() => {
+            const el = priceInputRef.current;
+            if (!el || document.activeElement !== el) return;
+            let pos = 0;
+            let seen = 0;
+            while (pos < el.value.length && seen < digitsBeforeCaret) {
+                if (/\d/.test(el.value[pos])) seen += 1;
+                pos += 1;
+            }
+            el.setSelectionRange(pos, pos);
+        });
+    };
     const [selectedSlug, setSelectedSlug] = useState(markets[0].slug);
     const marketSlug = market || selectedSlug;
     const activeMarket = markets.find((m) => m.slug === marketSlug) || markets[0];
@@ -33,11 +63,9 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
     const estimatedMonthlyPayment = Math.round(monthlyPaymentFormula(homePrice));
     const monthlyCredit = Math.round(homePrice * 0.001);        // 0.1%
 
-    const usd = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
-    const formattedPrice = usd(homePrice);
-    const formattedOption = usd(optionConsideration);
-    const formattedPayment = usd(estimatedMonthlyPayment);
-    const formattedCredit = usd(monthlyCredit);
+    const formattedOption = hasPrice ? usd(optionConsideration) : '—';
+    const formattedPayment = hasPrice ? usd(estimatedMonthlyPayment) : '—';
+    const formattedCredit = hasPrice ? `+${usd(monthlyCredit)}` : '—';
 
     return (
         <div className={`rounded-2xl border border-slate-100 shadow-sm overflow-hidden bg-white flex flex-col ${stacked ? '' : 'lg:flex-row'}`}>
@@ -96,26 +124,33 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
                     </fieldset>
                 )}
 
-                <label htmlFor="calc-price" className="block text-xs font-bold tracking-[0.18em] uppercase text-slate-600 mb-5">
+                <label htmlFor="calc-price" className="block text-xs font-bold tracking-[0.18em] uppercase text-slate-600 mb-3">
                     Desired Home Price
                 </label>
 
-                <input
-                    id="calc-price"
-                    type="range"
-                    min="100000"
-                    max="600000"
-                    step="10000"
-                    value={homePrice}
-                    onChange={(e) => setHomePrice(Number(e.target.value))}
-                    aria-valuetext={formattedPrice}
-                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-berry-600 mb-8"
-                />
-
-                <div className="bg-sand-50 p-5 rounded-2xl border border-sand-200 flex items-end justify-between">
-                    <span className="text-slate-500 font-medium text-sm">Home Price</span>
-                    <span className="text-4xl font-light text-navy-800 tracking-tight tabular-nums">{formattedPrice}</span>
+                {/* Styled like the market select above (white, bordered) so it reads
+                    as a form field rather than a read-out; the pencil and hint
+                    say outright that the number is meant to be changed. */}
+                <div className="group relative">
+                    <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-medium text-slate-400">$</span>
+                    <input
+                        ref={priceInputRef}
+                        id="calc-price"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder="250,000"
+                        value={withCommas(priceDigits)}
+                        onChange={handlePriceChange}
+                        aria-describedby="calc-price-hint"
+                        className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-12 text-2xl font-medium text-navy-800 tabular-nums shadow-sm transition-colors placeholder:text-slate-300 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-berry-500 focus:border-berry-500 cursor-text"
+                    />
+                    <Pencil aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-berry-600" />
                 </div>
+
+                <p id="calc-price-hint" className="mt-2 text-sm text-slate-600">
+                    Type a price to update your estimate.
+                </p>
 
                 <p className="mt-6 text-xs text-slate-600 leading-relaxed">
                     Calculations are estimated averages and vary based on your market, exact property taxes, insurance, HOA fees, and changing market conditions. This is not a formal quote.
@@ -127,14 +162,16 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
 
                 <h3 className="text-xs font-bold tracking-[0.2em] uppercase text-navy-600 mb-8">Estimated Pathway Breakdown</h3>
 
-                {/* Moving the slider silently rewrote all three figures below.
-                    The slider announces its own value, but nothing announced the
-                    numbers that are the actual point of the tool (WCAG 4.1.3).
+                {/* Typing a price silently rewrites all three figures below, and
+                    nothing else announces the numbers that are the actual point
+                    of the tool (WCAG 4.1.3).
                     One polite region carrying the whole summary rather than three
                     separate ones, so a screen reader reads a single coherent
                     sentence per change instead of three interleaved fragments. */}
                 <p className="sr-only" aria-live="polite">
-                    {`Option Consideration ${formattedOption}. Monthly lease payment ${formattedPayment}. Monthly rental credit ${formattedCredit}.`}
+                    {hasPrice
+                        ? `Option Consideration ${formattedOption}. Monthly lease payment ${formattedPayment}. Monthly rental credit ${formattedCredit}.`
+                        : ''}
                 </p>
 
                 <div className="space-y-6 w-full">
@@ -195,7 +232,7 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
                             initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
                             className="text-lg font-bold text-green-700 bg-green-50 px-4 py-1.5 rounded-lg border border-green-100 tabular-nums"
                         >
-                            +{formattedCredit}
+                            {formattedCredit}
                         </motion.span>
                     </div>
 

@@ -294,7 +294,7 @@ const Apply = () => {
                                 <p className="text-xs font-bold text-navy-600 uppercase tracking-[0.2em] mb-2">Interactive Calculator</p>
                                 <h3 className="text-xl font-bold text-navy-800 tracking-tight">See your numbers before you apply.</h3>
                                 <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                                    Move the slider to preview your Option Consideration, monthly lease payment, and Rental Credits.
+                                    Enter a home price to preview your Option Consideration, monthly lease payment, and Rental Credits.
                                 </p>
                             </div>
                             <InteractiveCalculator stacked />
