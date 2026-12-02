@@ -47,25 +47,28 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
             el.setSelectionRange(pos, pos);
         });
     };
-    const [selectedSlug, setSelectedSlug] = useState(markets[0].slug);
+    // No market is preselected: the picker opens on "Select Your Market" and
+    // the breakdown stays blank until the visitor chooses one.
+    const [selectedSlug, setSelectedSlug] = useState('');
     const marketSlug = market || selectedSlug;
-    const activeMarket = markets.find((m) => m.slug === marketSlug) || markets[0];
+    const activeMarket = markets.find((m) => m.slug === marketSlug);
     const [stateKey, setStateKey] = useState(initialState);
-    const stateOptions = activeMarket.stateOptions;
+    const stateOptions = activeMarket?.stateOptions;
     const activeState = stateOptions && (stateOptions.find((o) => o.key === stateKey) || stateOptions[0]);
-    const monthlyPaymentFormula = activeState ? activeState.monthlyPayment : activeMarket.monthlyPayment;
+    const monthlyPaymentFormula = activeState ? activeState.monthlyPayment : activeMarket?.monthlyPayment;
 
     // Program math, aligned with the Pathway Program terms:
     //  • Option Consideration = 7% of the purchase price
     //  • Monthly Lease Payment = the market's formula (see PAYMENT_FORMULAS in data/markets.js)
     //  • Monthly Rental Credit = 0.1% of the original purchase price per on-time payment
     const optionConsideration = Math.round(homePrice * 0.07);   // 7%
-    const estimatedMonthlyPayment = Math.round(monthlyPaymentFormula(homePrice));
+    const canEstimate = hasPrice && Boolean(monthlyPaymentFormula);
+    const estimatedMonthlyPayment = canEstimate ? Math.round(monthlyPaymentFormula(homePrice)) : 0;
     const monthlyCredit = Math.round(homePrice * 0.001);        // 0.1%
 
-    const formattedOption = hasPrice ? usd(optionConsideration) : '—';
-    const formattedPayment = hasPrice ? usd(estimatedMonthlyPayment) : '—';
-    const formattedCredit = hasPrice ? `+${usd(monthlyCredit)}` : '—';
+    const formattedOption = canEstimate ? usd(optionConsideration) : '---';
+    const formattedPayment = canEstimate ? usd(estimatedMonthlyPayment) : '---';
+    const formattedCredit = canEstimate ? `+${usd(monthlyCredit)}` : '---';
 
     return (
         <div className={`rounded-2xl border border-slate-100 shadow-sm overflow-hidden bg-white flex flex-col ${stacked ? '' : 'lg:flex-row'}`}>
@@ -78,21 +81,18 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
                 </p>
 
                 {!market && (
-                    <>
-                        <label htmlFor="calc-market" className="block text-xs font-bold tracking-[0.18em] uppercase text-slate-600 mb-3">
-                            Your Market
-                        </label>
-                        <select
-                            id="calc-market"
-                            value={selectedSlug}
-                            onChange={(e) => setSelectedSlug(e.target.value)}
-                            className="w-full mb-8 rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-navy-800 focus:outline-none focus:ring-2 focus:ring-berry-500 focus:border-berry-500 cursor-pointer"
-                        >
-                            {markets.map((m) => (
-                                <option key={m.slug} value={m.slug}>{m.name}</option>
-                            ))}
-                        </select>
-                    </>
+                    <select
+                        id="calc-market"
+                        aria-label="Select your market"
+                        value={selectedSlug}
+                        onChange={(e) => setSelectedSlug(e.target.value)}
+                        className="w-full mb-8 rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-navy-800 focus:outline-none focus:ring-2 focus:ring-berry-500 focus:border-berry-500 cursor-pointer"
+                    >
+                        <option value="">Select Your Market</option>
+                        {markets.map((m) => (
+                            <option key={m.slug} value={m.slug}>{m.name}</option>
+                        ))}
+                    </select>
                 )}
 
                 {stateOptions && (
@@ -169,7 +169,7 @@ const InteractiveCalculator = ({ stacked = false, market, initialState }) => {
                     separate ones, so a screen reader reads a single coherent
                     sentence per change instead of three interleaved fragments. */}
                 <p className="sr-only" aria-live="polite">
-                    {hasPrice
+                    {canEstimate
                         ? `Option Consideration ${formattedOption}. Monthly lease payment ${formattedPayment}. Monthly rental credit ${formattedCredit}.`
                         : ''}
                 </p>
