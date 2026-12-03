@@ -4,6 +4,7 @@ import { ArrowRight, FileText, Send, UserCheck, BadgeCheck, Banknote, Headset, G
 import Link from 'next/link';
 import StatsCallout from '../components/Shared/StatsCallout';
 import YouTubeEmbed from '../components/Shared/YouTubeEmbed';
+import LocalVideo from '../components/Shared/LocalVideo';
 import AgentRegistrationCta from '../components/Agent/AgentRegistrationCta';
 import { markets } from '../data/markets';
 import { motion } from 'framer-motion';
@@ -166,26 +167,15 @@ const ForAgents = () => {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.5 }}
-                        className="relative hidden lg:block w-full"
+                        className="relative w-full"
                     >
-                        {/* Poster only: the program-overview re-cut is still with Mark, so this
-                            block deliberately has no play affordance yet. Swap it for
-                            <YouTubeEmbed size="lg" /> once the video is up. */}
-                        <div className="w-full aspect-video rounded-3xl overflow-hidden relative group shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
-                            <img
-                                src="/images/video-thumb-nick.png"
-                                alt="Berry Rock Homes Realtor Referral Partner walkthrough video"
-                                className="absolute inset-0 w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-20 h-20 bg-berry-600 rounded-full flex items-center justify-center group-hover:bg-berry-700 transition-colors shadow-lg">
-                                    <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z" />
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
+                        <LocalVideo
+                            src="/video/realtor-process-overview.mp4"
+                            title="Berry Rock Homes Realtor Referral Partner Walkthrough"
+                            poster="/images/video-thumb-nick.png"
+                            posterAlt="Berry Rock Homes Realtor Referral Partner walkthrough video"
+                            className="rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.28)]"
+                        />
                         <p className="mt-4 text-sm font-medium text-navy-300 text-center">Berry Rock Homes Realtor Referral Partner Walkthrough</p>
                     </motion.div>
 

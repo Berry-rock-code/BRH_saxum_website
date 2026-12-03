@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import LocalVideo from '@/components/Shared/LocalVideo';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowRight, Plus, Clock, ShieldCheck, DollarSign, ChevronLeft, ChevronRight, Lock, FileText, KeyRound, Check, CreditCard, Receipt, FileSpreadsheet, Landmark, Banknote, Phone } from 'lucide-react';
 
@@ -776,25 +777,16 @@ A clear path from renting to owning. Berry Rock Homes purchases the home you cho
                             initial={{ opacity: 0, x: 30 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.1, duration: 0.6 }}
-                            className="hidden lg:flex flex-col items-center justify-center w-full"
+                            className="flex flex-col items-center justify-center w-full"
                         >
-                            {/* Poster only — see the note on ForAgents.jsx. */}
-                            <div className="w-full aspect-video bg-black rounded-3xl flex items-center justify-center relative overflow-hidden group">
-                                <img
-                                    src="/images/video-thumb-cam.png"
-                                    alt="Pathway Program overview video"
-                                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
-                                <div className="relative z-10 flex flex-col items-center gap-4">
-                                    <div className="w-20 h-20 bg-berry-600 rounded-full flex items-center justify-center group-hover:bg-berry-700 transition-colors">
-                                        <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M8 5v14l11-7z" />
-                                        </svg>
-                                    </div>
-                                </div>
-                            </div>
-                            <p className="mt-4 text-sm font-medium text-slate-500 text-center">Pathway Program Overview</p>
+                            <LocalVideo
+                                src="/video/who-we-are.mp4"
+                                title="Who We Are"
+                                poster="/images/video-thumb-who-we-are.jpg"
+                                posterAlt="A family unloading a moving van outside their new home"
+                                className="rounded-3xl"
+                            />
+                            <p className="mt-4 text-sm font-medium text-slate-500 text-center">Who We Are</p>
                         </motion.div>
 
                     </div>
