@@ -66,7 +66,7 @@ const Hero = () => {
                             transition={{ delay: 0.12 }}
                             className="text-base lg:text-lg text-slate-600 leading-relaxed mb-8 max-w-md"
                         >
-                            <span className="font-semibold text-slate-900">We've helped thousands of families on their path to homeownership with the Pathway Program.</span> Berry Rock Homes creates homeowners responsibly and helps families move from renting to readiness, from uncertainty to stability, and from monthly payments to lasting ownership.
+                            <span className="font-semibold text-slate-900">Berry Rock Homes lets you work with your realtor to pick out your home.</span> We buy it, and you make lease payments to us, with a guaranteed right to purchase, until you're ready to buy it from us with your own mortgage.
                         </motion.p>
 
                         <motion.div
@@ -110,8 +110,8 @@ const Hero = () => {
                 </div>
             </div>
 
-            {/* Fade photos into the PathwaySection sand background below */}
-            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#faf7f2] pointer-events-none z-10" />
+            {/* Fade photos into the white HomeIntro section below */}
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-white pointer-events-none z-10" />
         </section>
     );
 };

@@ -1,6 +1,7 @@
 'use client';
 
 import Hero from '../components/Home/Hero';
+import HomeIntro from '../components/Home/HomeIntro';
 import PathwaySection from '../components/Home/PathwaySection';
 import CalculatorSection from '../components/Home/CalculatorSection';
 import HomeTestimonials from '../components/Home/HomeTestimonials';
@@ -11,6 +12,7 @@ const Home = () => {
     return (
         <div>
             <Hero />
+            <HomeIntro />
             <PathwaySection />
             <CalculatorSection />
             <HomeTestimonials />
